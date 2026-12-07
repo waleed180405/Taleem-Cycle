@@ -146,7 +146,7 @@ export default function Meetup() {
   async function sendToChat() {
     if (!sel || !otherId) return;
     setSending(true);
-    const link = `https://www.openstreetmap.org/?mlat=${sel.lat}&mlon=${sel.lon}#map=17/${sel.lat}/${sel.lon}`;
+const link = `https://www.google.com/maps/search/?api=1&query=${sel.lat},${sel.lon}`;
     const { error } = await supabase.from("messages").insert({
       resource_id: id, sender_id: me, receiver_id: otherId,
       body: `📍 Suggested meetup: ${sel.name}. ${link}`,
