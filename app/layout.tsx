@@ -2,7 +2,7 @@ import "./globals.css";
 import BottomNav from "@/components/BottomNav";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-
+import NotificationBell from "@/components/NotificationBell";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -28,7 +28,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   <div className="mx-auto min-h-screen max-w-md bg-page pb-20 shadow-sm">
     {children}
   </div>
-   <BottomNav />
+<BottomNav />
+<NotificationBell />
 </body>
     </html>
   );

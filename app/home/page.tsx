@@ -38,7 +38,6 @@ export default function Home() {
     <div className="space-y-4 p-5">
       <div className="flex items-center justify-between">
         <h1 className="text-xl font-bold text-primary">TaleemCycle</h1>
-        <Link href="/notifications" className="text-xl">🔔</Link>
       </div>
 
       <div>
