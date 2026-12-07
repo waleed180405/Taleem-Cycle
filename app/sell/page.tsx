@@ -53,7 +53,7 @@ export default function Sell() {
     });
     setBusy(false);
     if (error) return setErr(error.message);
-    router.push(f.type === "donation" ? "/donations" : "/explore");
+    router.push(f.type === "donation" ? "/donations" : f.type === "exchange" ? "/exchange" : "/explore");
   }
 
   const input = "w-full rounded-xl border border-soft bg-white p-3";
@@ -70,6 +70,7 @@ export default function Sell() {
       <select className={input} value={f.type} onChange={set("type")}>
         <option value="sale">Sell for a price</option>
         <option value="donation">Donate for free</option>
+        <option value="exchange">Exchange for another resource</option>
       </select>
 
       <input className={input} placeholder="Resource title" value={f.title} onChange={set("title")} />
