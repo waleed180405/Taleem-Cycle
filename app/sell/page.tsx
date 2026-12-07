@@ -3,6 +3,11 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 
+const courses = [
+  "Circuit Analysis II", "Maths II", "DLD", "DSA",
+  "Engineering Drawing", "Chemistry",
+];
+
 export default function Sell() {
   const router = useRouter();
   const [uid, setUid] = useState("");
@@ -10,7 +15,7 @@ export default function Sell() {
   const [preview, setPreview] = useState("");
   const [f, setF] = useState({
     title: "", category: "Books", condition: "Good", price: "",
-    description: "", loc: "SEECS Library", type: "sale",
+    description: "", loc: "SEECS Library", type: "sale", course: "",
   });
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
@@ -50,6 +55,7 @@ export default function Sell() {
       seller_id: uid, title: f.title.trim(), category: f.category, condition: f.condition,
       price: f.type === "sale" ? Number(f.price) : 0, description: f.description,
       pickup_location: f.loc, type: f.type, image_url,
+      course_tag: f.course || null,
     });
     setBusy(false);
     if (error) return setErr(error.message);
@@ -84,11 +90,18 @@ export default function Sell() {
         </select>
       </div>
 
+      <select className={input} value={f.course} onChange={set("course")}>
+        <option value="">Related course (optional)</option>
+        {courses.map((c) => <option key={c}>{c}</option>)}
+      </select>
+
       {f.type === "sale" && (
         <input className={input} type="number" placeholder="Asking price (PKR)" value={f.price} onChange={set("price")} />
       )}
 
-      <textarea className={input} rows={3} placeholder="Description" value={f.description} onChange={set("description")} />
+      <textarea className={input} rows={3}
+        placeholder={f.type === "exchange" ? "What do you want in return? e.g. Looking for: Engineering Maths textbook" : "Description"}
+        value={f.description} onChange={set("description")} />
 
       <select className={input} value={f.loc} onChange={set("loc")}>
         <option>SEECS Library</option><option>Main Cafeteria</option>
