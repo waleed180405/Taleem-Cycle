@@ -5,6 +5,18 @@ import { supabase } from "@/lib/supabase";
 
 type Msg = { id: string; sender_id: string; receiver_id: string; body: string; created_at: string };
 
+function renderBody(body: string) {
+  return body.split(/(https?:\/\/\S+)/g).map((part, i) =>
+    /^https?:\/\//.test(part) ? (
+      <a key={i} href={part} target="_blank" rel="noreferrer" className="underline">
+        Open map
+      </a>
+    ) : (
+      <span key={i}>{part}</span>
+    )
+  );
+}
+
 function ChatInner() {
   const { id } = useParams<{ id: string }>();
   const params = useSearchParams();
@@ -98,6 +110,12 @@ function ChatInner() {
       <div className="border-b border-soft bg-white p-4">
         <button onClick={() => router.back()} className="font-bold">← {otherName}</button>
         <p className="text-xs text-muted">About: {title}</p>
+        <button
+          onClick={() => router.push("/meetup/" + id + (other ? "?with=" + other : ""))}
+          className="mt-1 text-xs font-semibold text-primary"
+        >
+          📍 Plan meetup location
+        </button>
       </div>
 
       <div className="flex-1 space-y-2 overflow-y-auto p-4 pb-40">
@@ -105,7 +123,7 @@ function ChatInner() {
         {msgs.map((m) => (
           <div key={m.id} className={`flex ${m.sender_id === me ? "justify-end" : "justify-start"}`}>
             <div className={`max-w-[75%] rounded-2xl px-3 py-2 text-sm ${m.sender_id === me ? "bg-primary text-white" : "bg-soft"}`}>
-              {m.body}
+              {renderBody(m.body)}
               <span className="mt-1 block text-[10px] opacity-70">
                 {new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
               </span>

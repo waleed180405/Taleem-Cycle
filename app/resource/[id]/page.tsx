@@ -54,11 +54,11 @@ export default function Details() {
   }
 
   async function removeListing() {
-  if (!confirm("Delete this listing? This cannot be undone.")) return;
-  const { error } = await supabase.from("resources").delete().eq("id", id);
-  if (error) return setErr(error.message);
-  router.push("/explore");
-}
+    if (!confirm("Delete this listing? This cannot be undone.")) return;
+    const { error } = await supabase.from("resources").delete().eq("id", id);
+    if (error) return setErr(error.message);
+    router.push("/explore");
+  }
 
   if (loading) return <div className="p-5"><div className="h-60 animate-pulse rounded-2xl bg-soft" /></div>;
   if (!r) return <p className="p-5 text-center text-muted">Resource not found.</p>;
@@ -105,16 +105,23 @@ export default function Details() {
         <p className="text-muted">{r.pickup_location}</p>
       </div>
 
+      {!own && (
+        <button onClick={() => router.push("/meetup/" + r.id)}
+          className="w-full rounded-2xl border border-primary p-3 font-semibold text-primary">
+          📍 Find a fair meetup spot
+        </button>
+      )}
+
       {err && <p className="rounded-lg bg-red-50 p-2 text-sm text-red-700">{err}</p>}
 
       {own ? (
         <div className="space-y-2">
-  <p className="rounded-xl bg-soft p-3 text-center text-sm text-muted">This is your own listing.</p>
-  <button onClick={removeListing}
-    className="w-full rounded-2xl border border-red-200 bg-white p-4 font-semibold text-red-600">
-    Delete this listing
-  </button>
-</div>
+          <p className="rounded-xl bg-soft p-3 text-center text-sm text-muted">This is your own listing.</p>
+          <button onClick={removeListing}
+            className="w-full rounded-2xl border border-red-200 bg-white p-4 font-semibold text-red-600">
+            Delete this listing
+          </button>
+        </div>
       ) : !available ? (
         <p className="rounded-xl bg-soft p-3 text-center text-sm text-muted">This resource is no longer available.</p>
       ) : (
