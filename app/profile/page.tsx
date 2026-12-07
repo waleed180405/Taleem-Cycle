@@ -73,6 +73,7 @@ export default function ProfilePage() {
 
       <div className="rounded-2xl border border-soft bg-white">
         <Link href="/inbox" className={row}><span>💬 Messages</span><span>›</span></Link>
+        <Link href="/listings" className={row}><span>📦 My listings</span><span>›</span></Link>
         <Link href="/transactions" className={row}><span>🕒 Transaction history</span><span>›</span></Link>
         <Link href="/impact" className={row}><span>🌿 My impact</span><span>›</span></Link>
         <Link href="/notifications" className={row}><span>🔔 Notifications</span><span>›</span></Link>
