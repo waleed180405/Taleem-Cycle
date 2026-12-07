@@ -84,6 +84,7 @@ export default function Sell() {
       <div className="grid grid-cols-2 gap-3">
         <select className={input} value={f.category} onChange={set("category")}>
           <option>Books</option><option>Equipment</option><option>Notes</option>
+          <option>Uniforms</option><option>Misc</option>
         </select>
         <select className={input} value={f.condition} onChange={set("condition")}>
           <option>Like new</option><option>Excellent</option><option>Good</option><option>Fair</option>

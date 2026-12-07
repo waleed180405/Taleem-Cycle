@@ -9,6 +9,8 @@ type Resource = {
   category: string; image_url: string | null; pickup_location: string | null; type: string;
 };
 
+const cats = ["All", "Books", "Equipment", "Notes", "Uniforms", "Misc"];
+
 function ExploreInner() {
   const params = useSearchParams();
   const [q, setQ] = useState(params.get("q") ?? "");
@@ -16,6 +18,11 @@ function ExploreInner() {
   const [items, setItems] = useState<Resource[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    setCat(params.get("cat") ?? "All");
+    setQ(params.get("q") ?? "");
+  }, [params]);
 
   useEffect(() => {
     async function load() {
@@ -41,10 +48,10 @@ function ExploreInner() {
       <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="What do you need this semester?"
         className="w-full rounded-xl border border-soft bg-white p-3" />
 
-      <div className="flex gap-2">
-        {["All", "Books", "Equipment", "Notes"].map((c) => (
+      <div className="flex gap-2 overflow-x-auto pb-1">
+        {cats.map((c) => (
           <button key={c} onClick={() => setCat(c)}
-            className={`rounded-full px-4 py-2 text-sm font-medium ${cat === c ? "bg-primary text-white" : "bg-soft text-primary"}`}>
+            className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium ${cat === c ? "bg-primary text-white" : "bg-soft text-primary"}`}>
             {c}
           </button>
         ))}
