@@ -17,6 +17,9 @@ export default function Handover() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  const [stars, setStars] = useState(0);
+  const [comment, setComment] = useState("");
+  const [rated, setRated] = useState(false);
 
   useEffect(() => {
     async function load() {
@@ -33,6 +36,8 @@ export default function Handover() {
         const { data: s } = await supabase.from("profiles").select("full_name").eq("id", row.resources.seller_id).single();
         setSeller(s?.full_name ?? "");
       }
+      const { data: rv } = await supabase.from("reviews").select("id").eq("reservation_id", id);
+      setRated((rv ?? []).length > 0);
       setLoading(false);
     }
     load();
@@ -43,7 +48,20 @@ export default function Handover() {
     const { error } = await supabase.rpc("confirm_handover", { p_res: id });
     setBusy(false);
     if (error) return setErr(error.message);
-    router.push("/transactions");
+    setRes((prev) => (prev ? { ...prev, status: "completed" } : prev));
+  }
+
+  async function submitReview() {
+    setErr("");
+    if (!stars || !res?.resources) return;
+    const { data: u } = await supabase.auth.getUser();
+    if (!u.user) return;
+    const { error } = await supabase.from("reviews").insert({
+      reservation_id: res.id, reviewer_id: u.user.id,
+      seller_id: res.resources.seller_id, stars, comment: comment.trim() || null,
+    });
+    if (error) return setErr(error.code === "23505" ? "You already rated this handover." : error.message);
+    setRated(true);
   }
 
   if (loading) return <div className="p-5"><div className="h-60 animate-pulse rounded-2xl bg-soft" /></div>;
@@ -95,10 +113,30 @@ export default function Handover() {
           </button>
         </>
       )}
+
       {done && (
-        <button onClick={() => router.push("/transactions")} className="w-full rounded-2xl bg-primary p-4 font-semibold text-white">
-          View transaction history
-        </button>
+        <div className="space-y-3">
+          <div className="rounded-2xl border border-soft bg-white p-4 text-center">
+            <p className="font-bold">{rated ? "Thanks for your review!" : "Rate the seller"}</p>
+            {!rated && (
+              <>
+                <div className="my-2 flex justify-center gap-1 text-3xl">
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <button key={n} onClick={() => setStars(n)} className={n <= stars ? "text-amber-500" : "text-gray-300"}>★</button>
+                  ))}
+                </div>
+                <input value={comment} onChange={(e) => setComment(e.target.value)} placeholder="Add a comment (optional)"
+                  className="w-full rounded-xl border border-soft p-3 text-sm" />
+                {err && <p className="mt-2 rounded-lg bg-red-50 p-2 text-xs text-red-700">{err}</p>}
+                <button onClick={submitReview} disabled={!stars}
+                  className="mt-2 w-full rounded-xl bg-primary p-3 font-semibold text-white disabled:opacity-40">Submit review</button>
+              </>
+            )}
+          </div>
+          <button onClick={() => router.push("/transactions")} className="w-full rounded-2xl border border-soft bg-white p-4 font-semibold">
+            View transaction history
+          </button>
+        </div>
       )}
     </div>
   );
