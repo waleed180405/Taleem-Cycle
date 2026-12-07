@@ -119,7 +119,7 @@ export default function Details() {
         <p className="rounded-xl bg-soft p-3 text-center text-sm text-muted">This resource is no longer available.</p>
       ) : (
         <div className="flex gap-3">
-          <button onClick={() => alert("Messaging is coming soon.")}
+          <button onClick={() => router.push("/chat/" + r.id)}
             className="flex-1 rounded-2xl border border-soft bg-white p-4 font-semibold">Message</button>
           <button onClick={reserve} disabled={busy}
             className="flex-1 rounded-2xl bg-primary p-4 font-semibold text-white disabled:opacity-60">

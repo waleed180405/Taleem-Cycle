@@ -3,10 +3,13 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 
-type N = { id: string; type: string | null; title: string | null; body: string | null; read: boolean; created_at: string };
+type N = {
+  id: string; type: string | null; title: string | null; body: string | null;
+  read: boolean; created_at: string; link: string | null;
+};
 
 const icons: Record<string, string> = {
-  reservation: "✓", price: "♡", exchange: "⇄", donation: "🎁", match: "🔔",
+  reservation: "✓", price: "♡", exchange: "⇄", donation: "🎁", match: "🔔", message: "💬",
 };
 
 function ago(d: string) {
@@ -25,16 +28,36 @@ export default function Notifications() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let cancelled = false;
+    let channel: ReturnType<typeof supabase.channel> | null = null;
+
     async function load() {
       const { data: u } = await supabase.auth.getUser();
+      if (cancelled) return;
       if (!u.user) return router.push("/login");
-      setUid(u.user.id);
+      const id = u.user.id;
+      setUid(id);
       const { data } = await supabase.from("notifications").select("*")
-        .eq("user_id", u.user.id).order("created_at", { ascending: false });
+        .eq("user_id", id).order("created_at", { ascending: false });
+      if (cancelled) return;
       setList(data ?? []);
       setLoading(false);
+
+      channel = supabase
+        .channel("notif-page-" + id + "-" + Math.random().toString(36).slice(2))
+        .on("postgres_changes",
+          { event: "INSERT", schema: "public", table: "notifications", filter: "user_id=eq." + id },
+          (payload) => {
+            const n = payload.new as N;
+            setList((prev) => (prev.some((x) => x.id === n.id) ? prev : [n, ...prev]));
+          })
+        .subscribe();
     }
     load();
+    return () => {
+      cancelled = true;
+      if (channel) supabase.removeChannel(channel);
+    };
   }, [router]);
 
   const unread = list.filter((n) => !n.read).length;
@@ -45,9 +68,12 @@ export default function Notifications() {
     setList(list.map((n) => ({ ...n, read: true })));
   }
 
-  async function markOne(id: string) {
-    await supabase.from("notifications").update({ read: true }).eq("id", id);
-    setList(list.map((n) => (n.id === id ? { ...n, read: true } : n)));
+  async function open(n: N) {
+    if (!n.read) {
+      await supabase.from("notifications").update({ read: true }).eq("id", n.id);
+      setList((prev) => prev.map((x) => (x.id === n.id ? { ...x, read: true } : x)));
+    }
+    if (n.link) router.push(n.link);
   }
 
   return (
@@ -70,12 +96,12 @@ export default function Notifications() {
         <div className="space-y-3">{[1, 2, 3].map((i) => <div key={i} className="h-20 animate-pulse rounded-2xl bg-soft" />)}</div>
       ) : shown.length === 0 ? (
         <div className="rounded-2xl bg-soft p-6 text-center">
-          <p className="font-semibold text-primary">You're all caught up</p>
+          <p className="font-semibold text-primary">You&apos;re all caught up</p>
           <p className="text-sm text-muted">New updates will show up here.</p>
         </div>
       ) : (
         shown.map((n) => (
-          <button key={n.id} onClick={() => markOne(n.id)}
+          <button key={n.id} onClick={() => open(n)}
             className={`flex w-full items-start gap-3 rounded-2xl p-3 text-left ${n.read ? "border border-soft bg-white" : "bg-soft"}`}>
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-primary">
               {icons[n.type ?? ""] ?? "🔔"}
